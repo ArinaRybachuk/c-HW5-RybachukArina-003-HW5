@@ -1,0 +1,119 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include "WinningNumbers.h"
+
+#define LOTTO_SIZE 6
+#define LOTTO_COUNT 5
+#define MAX_NUMBER 45
+
+void generateLotto(int lotto[]);
+int isDuplicate(int arr[], int count, int num);
+int countMatch(int lotto[]);
+int checkBonus(int lotto[]);
+int getRank(int matchCount, int bonusMatch);
+void printResult(int index, int lotto[], int matchCount, int bonusMatch);
+
+int main() {
+int studentId;
+int lotto[LOTTO_SIZE];
+int matchCount;
+int bonusMatch;
+
+printf("Enter your student ID: ");
+scanf("%d", &studentId);
+
+// Initialize random seed using studentId
+srand(studentId);
+
+printf("\n===== Student Lotto System =====\n");
+
+// Generate and check 5 lotto tickets
+for (int i = 0; i < LOTTO_COUNT; i++) {
+generateLotto(lotto);
+matchCount = countMatch(lotto);
+bonusMatch = checkBonus(lotto);
+printResult(i + 1, lotto, matchCount, bonusMatch);
+}
+
+return 0;
+}
+
+void generateLotto(int lotto[]) {
+for (int i = 0; i < LOTTO_SIZE; i++) {
+int num;
+do {
+num = (rand() % MAX_NUMBER) + 1;
+} while (isDuplicate(lotto, i, num));
+lotto[i] = num;
+}
+}
+
+int isDuplicate(int arr[], int count, int num) {
+for (int i = 0; i < count; i++) {
+if (arr[i] == num) return 1;
+}
+return 0;
+}
+
+int countMatch(int lotto[]) {
+int count = 0;
+for (int i = 0; i < LOTTO_SIZE; i++) {
+if (isWinningNumber(lotto[i])) count++;
+}
+return count;
+}
+
+int checkBonus(int lotto[]) {
+for (int i = 0; i < LOTTO_SIZE; i++) {
+if (isBonusNumber(lotto[i])) return 1;
+}
+return 0;
+}
+
+int getRank(int matchCount, int bonusMatch) {
+if (matchCount == 6) return 1;
+if (matchCount == 5 && bonusMatch == 1) return 2;
+if (matchCount == 5) return 3;
+if (matchCount == 4) return 4;
+if (matchCount == 3) return 5;
+return 0; // No rank (lose)
+}
+
+void printResult(int index, int lotto[], int matchCount, int bonusMatch) {
+// Ordinal suffix
+const char *suffixes[] = {"st", "nd", "rd", "th", "th"};
+printf("\n[%d%s Lotto]\n", index, suffixes[index - 1]);
+
+// Print my numbers
+printf("My Numbers:");
+for (int i = 0; i < LOTTO_SIZE; i++) {
+printf(" %d", lotto[i]);
+}
+printf("\n");
+
+// Print matched numbers
+printf("Matched Numbers:");
+int anyMatch = 0;
+for (int i = 0; i < LOTTO_SIZE; i++) {
+if (isWinningNumber(lotto[i])) {
+printf(" %d", lotto[i]);
+anyMatch = 1;
+}
+}
+if (!anyMatch) printf(" X");
+printf("\n");
+
+// Print match count
+printf("Match Count: %d\n", matchCount);
+
+// Print bonus match
+printf("Bonus Match: %s\n", bonusMatch ? "O" : "X");
+
+// Print result
+int rank = getRank(matchCount, bonusMatch);
+if (rank == 0) {
+printf("Result: Lose\n");
+} else {
+printf("Result: Rank %d\n", rank);
+}
+}
